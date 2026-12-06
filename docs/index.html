@@ -6,12 +6,12 @@
 <title>Mis links</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231f5fa8%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2717%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27sans-serif%27 font-weight=%27700%27%3EL%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#1f5fa8">
-<link rel="stylesheet" href="assets/style.css?v=20261007153345">
+<link rel="stylesheet" href="assets/style.css?v=20261206170354">
 </head>
 <body>
 <nav class="top">
   <div class="in">
-    <strong>Mis links</strong>
+    <strong id="marca">Mis links</strong>
     <span class="sp"></span>
     <button id="tema" type="button" title="Cambiar tema">◐</button>
     <button id="sesion" type="button" disabled>Iniciar sesión</button>
@@ -28,7 +28,7 @@
     <button id="vista" type="button" title="Cambiar vista" aria-label="Cambiar vista">☰</button>
     <button id="nuevo" type="button" class="primario" hidden>+ Nuevo</button>
   </div>
-  <div class="chips"><span id="filtros" class="chips"></span><button id="abrir" type="button" hidden></button></div>
+  <div class="chips"><span id="filtros" class="chips"></span><button id="abrir" type="button" hidden></button><button id="copiar-carpeta" type="button" hidden>Copiar enlace de la carpeta</button></div>
   <p id="msg" class="muted" role="status"></p>
   <section id="lista" class="lista"></section>
   <p id="vacio" class="muted" hidden>No hay links que mostrar.</p>
@@ -74,6 +74,6 @@
   </form>
 </dialog>
 
-<script type="module" src="assets/app.js?v=20261007153345"></script>
+<script type="module" src="assets/app.js?v=20261206170354"></script>
 </body>
 </html>

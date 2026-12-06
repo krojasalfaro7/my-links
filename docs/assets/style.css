@@ -80,3 +80,8 @@ dialog label.chk { display: flex; gap: 8px; align-items: center; }
 .lista.compacta .card .desc { display: none; }
 .lista.compacta .card .pie { margin: 0 0 0 auto; padding: 0; }
 .lista.compacta .card .cp { margin-left: 0; }
+
+/* Modo carpeta (#batas): solo los links de esa categoría, sin salir a las demás. */
+.modo-carpeta #buscar, .modo-carpeta #orden, .modo-carpeta #vista,
+.modo-carpeta #filtros, .modo-carpeta #sesion, .modo-carpeta #nuevo,
+.modo-carpeta #admin { display: none !important; }

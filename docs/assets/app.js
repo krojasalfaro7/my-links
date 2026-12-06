@@ -7,7 +7,9 @@ const COL = { publico: "links_publicos", privado: "links_privados" };
 const SDK = "https://www.gstatic.com/firebasejs/12.19.0/";
 
 const $ = id => document.getElementById(id);
-const estado = { publicos: [], privados: [], sesion: false, texto: "", cat: "", orden: "manual", vista: "tarjetas" };
+// Modo carpeta: #batas abre solo esa categoría, sin forma de saltar a las demás.
+const leerHash = () => { try { return decodeURIComponent(location.hash.slice(1)).trim().toLowerCase(); } catch { return ""; } };
+const estado = { publicos: [], privados: [], sesion: false, texto: "", cat: "", orden: "manual", vista: "tarjetas", carpeta: leerHash() };
 
 // ── preferencias y caché (solo links públicos; los privados nunca se guardan) ──
 const guardarLocal = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -75,11 +77,13 @@ let visibles = [];
 function pintar() {
   const todosLinks = todos();
   const cats = [...new Set(todosLinks.map(l => l.categoria).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
-  if (estado.cat && !cats.includes(estado.cat)) estado.cat = "";
+  // En modo carpeta la categoría del hash no se pierde aunque todavía no tenga links.
+  if (estado.carpeta) estado.cat = cats.find(c => c.toLowerCase() === estado.carpeta) || estado.carpeta;
+  else if (estado.cat && !cats.includes(estado.cat)) estado.cat = "";
 
   const f = $("filtros");
   f.replaceChildren();
-  if (cats.length) {
+  if (!estado.carpeta && cats.length) {
     for (const c of ["", ...cats]) {
       const b = el("button", c === estado.cat ? "on" : "", c || "Todas");
       b.type = "button";
@@ -100,6 +104,13 @@ function pintar() {
   $("vista").textContent = estado.vista === "compacta" ? "▦" : "☰";
   cont.replaceChildren(...visibles.map(tarjeta));
   $("vacio").hidden = visibles.length > 0;
+
+  // Cabecera: en modo carpeta se muestra la categoría en vez de "Mis links".
+  const nombre = estado.carpeta ? estado.cat[0].toUpperCase() + estado.cat.slice(1) : "";
+  document.body.classList.toggle("modo-carpeta", !!estado.carpeta);
+  $("marca").textContent = nombre || "Mis links";
+  document.title = nombre ? nombre + " · links" : "Mis links";
+  $("copiar-carpeta").hidden = !estado.cat;
 }
 
 function tarjeta(l, i) {
@@ -173,6 +184,20 @@ async function copiar(texto, boton) {
 }
 
 $("buscar").oninput = e => { estado.texto = e.target.value; pintar(); };
+
+// Enlace compartible de la categoría activa: link.ubbedigital.com/#batas
+function compartirCarpeta(cat, boton) {
+  const url = location.origin + "/#" + encodeURIComponent(cat);
+  if (navigator.share) { navigator.share({ title: cat, url }).catch(() => {}); return; }
+  copiar(url, boton);
+}
+$("copiar-carpeta").onclick = () => compartirCarpeta(estado.cat, $("copiar-carpeta"));
+
+addEventListener("hashchange", () => {
+  estado.carpeta = leerHash();
+  if (!estado.carpeta) estado.cat = "";
+  pintar();
+});
 
 $("abrir").onclick = () => {
   const urls = visibles.map(l => urlSegura(l.url)).filter(Boolean);
