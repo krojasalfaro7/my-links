@@ -58,6 +58,11 @@ function mensaje(t, ms) {
 
 // ── lista ─────────────────────────────────────────────────────────────────
 function coincide(l) {
+  if (estado.carpeta) {
+    const cat = (l.categoria || "").toLowerCase() === estado.carpeta;
+    const etq = (l.etiquetas || []).some(t => t.toLowerCase() === estado.carpeta);
+    if (!cat && !etq) return false;
+  }
   if (estado.cat && l.categoria !== estado.cat) return false;
   const q = estado.texto.trim().toLowerCase();
   if (!q) return true;
@@ -71,15 +76,21 @@ function ordenar(arr) {
   return arr.sort((a, b) => claveOrden(a) - claveOrden(b) || porTitulo(a, b));
 }
 
-const reordenable = () => estado.sesion && estado.orden === "manual" && !estado.texto.trim() && !estado.cat;
+const reordenable = () => estado.sesion && estado.orden === "manual" && !estado.texto.trim() && !estado.cat && !estado.carpeta;
 let visibles = [];
 
 function pintar() {
   const todosLinks = todos();
   const cats = [...new Set(todosLinks.map(l => l.categoria).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
-  // En modo carpeta la categoría del hash no se pierde aunque todavía no tenga links.
-  if (estado.carpeta) estado.cat = cats.find(c => c.toLowerCase() === estado.carpeta) || estado.carpeta;
-  else if (estado.cat && !cats.includes(estado.cat)) estado.cat = "";
+  const etqs = [...new Set(todosLinks.flatMap(l => l.etiquetas || []))].sort((a, b) => a.localeCompare(b, "es"));
+  // Modo carpeta: el hash agrupa por categoría O etiqueta (lo que coincida primero, para conservar las mayúsculas).
+  if (estado.carpeta) {
+    estado.cat = "";
+    estado.nombre = [...cats, ...etqs].find(n => n.toLowerCase() === estado.carpeta) || estado.carpeta;
+  } else {
+    estado.nombre = "";
+    if (estado.cat && !cats.includes(estado.cat)) estado.cat = "";
+  }
 
   const f = $("filtros");
   f.replaceChildren();
@@ -95,7 +106,7 @@ function pintar() {
 
   visibles = ordenar(todosLinks.filter(coincide));
   const abrir = $("abrir");
-  const abribles = estado.cat ? visibles.filter(l => urlSegura(l.url)) : [];
+  const abribles = (estado.carpeta || estado.cat) ? visibles.filter(l => urlSegura(l.url)) : [];
   abrir.hidden = abribles.length < 2;
   abrir.textContent = `Abrir todos (${abribles.length})`;
 
@@ -106,11 +117,11 @@ function pintar() {
   $("vacio").hidden = visibles.length > 0;
 
   // Cabecera: en modo carpeta se muestra la categoría en vez de "Mis links".
-  const nombre = estado.carpeta ? estado.cat[0].toUpperCase() + estado.cat.slice(1) : "";
+  const nombre = estado.carpeta ? estado.nombre[0].toUpperCase() + estado.nombre.slice(1) : "";
   document.body.classList.toggle("modo-carpeta", !!estado.carpeta);
   $("marca").textContent = nombre || "Mis links";
   document.title = nombre ? nombre + " · links" : "Mis links";
-  $("copiar-carpeta").hidden = !estado.cat;
+  $("copiar-carpeta").hidden = !(estado.carpeta || estado.cat);
 }
 
 function tarjeta(l, i) {
@@ -191,7 +202,7 @@ function compartirCarpeta(cat, boton) {
   if (navigator.share) { navigator.share({ title: cat, url }).catch(() => {}); return; }
   copiar(url, boton);
 }
-$("copiar-carpeta").onclick = () => compartirCarpeta(estado.cat, $("copiar-carpeta"));
+$("copiar-carpeta").onclick = () => compartirCarpeta(estado.carpeta ? estado.nombre : estado.cat, $("copiar-carpeta"));
 
 addEventListener("hashchange", () => {
   estado.carpeta = leerHash();
